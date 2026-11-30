@@ -1826,8 +1826,12 @@ void CodeGen::genCodeForIndexAddr(GenTreeIndexAddr* node)
     assert(genIsValidIntReg(base->GetRegNum()));
     assert(genIsValidIntReg(node->GetRegNum()));
 
-    DWORD scale;
-    BitScanForward(&scale, node->gtElemSize);
+    DWORD scale = 0;
+    if (isPow2(node->gtElemSize))
+    {
+        BitScanForward(&scale, node->gtElemSize);
+    }
+
     // Generate the bounds check if necessary.
     if (node->IsBoundsChecked())
     {
@@ -1848,7 +1852,16 @@ void CodeGen::genCodeForIndexAddr(GenTreeIndexAddr* node)
        GetEmitter()->emitIns_R_R(INS_lgfr, EA_8BYTE, tmpReg, indexReg);
        indexReg = tmpReg;
     }
-    if (scale == 0)
+    if (!isPow2(node->gtElemSize))
+    {
+        if (indexReg != tmpReg)
+        {
+            GetEmitter()->emitIns_R_R(INS_lgr, EA_8BYTE, tmpReg, indexReg);
+        }
+        GetEmitter()->emitIns_R_R_I(INS_msgfi, EA_8BYTE, tmpReg, tmpReg, (ssize_t)node->gtElemSize);
+        GetEmitter()->emitIns_R_R_R(INS_agrk, EA_PTRSIZE, node->GetRegNum(), base->GetRegNum(), tmpReg);
+    }
+    else if (scale == 0)
     {
         GetEmitter()->emitIns_R_R_R(INS_agrk, EA_PTRSIZE, node->GetRegNum(), base->GetRegNum(), indexReg);
     }
