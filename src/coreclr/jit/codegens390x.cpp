@@ -3303,7 +3303,7 @@ void CodeGen::genCall(GenTreeCall* call)
         if (varTypeIsFloating(returnType))
         {
             returnReg = REG_V0;
-	    assert(genIsValidIntReg(returnReg));
+	    assert(genIsValidFloatReg(returnReg));
         }
         else
         {
