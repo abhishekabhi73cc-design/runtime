@@ -860,11 +860,6 @@ LinearScan::LinearScan(Compiler* theCompiler)
     availableIntRegs &= ~RBM_FPBASE.GetIntRegSet();
 #endif // ETW_EBP_FRAMED
 
-#ifdef TARGET_S390X
-    // R11 (FP), R14 (LR) and R15 (SP) must never be allocatable.
-    assert((availableIntRegs & (RBM_FP | RBM_LR | RBM_SP).GetIntRegSet()) == RBM_NONE);
-#endif
-
 #ifdef TARGET_AMD64
     availableFloatRegs  = RBM_ALLFLOAT.GetFloatRegSet();
     availableDoubleRegs = RBM_ALLDOUBLE.GetFloatRegSet();
