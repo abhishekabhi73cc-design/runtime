@@ -41,7 +41,7 @@ void CodeGen::genSetRegToConst(regNumber targetReg, var_types targetType, GenTre
             // TODO-CQ: Currently we cannot do this for all handles because of
             // https://github.com/dotnet/runtime/issues/60712
           //  if (con->ImmedValNeedsReloc(compiler))
-          //  { 
+          //  {
           //      attr = EA_SET_FLG(attr, EA_CNS_RELOC_FLG);
           //      if (tree->IsTlsIconHandle())
           //      {
@@ -61,7 +61,7 @@ void CodeGen::genSetRegToConst(regNumber targetReg, var_types targetType, GenTre
             regSet.verifyRegUsed(targetReg);
         }
         break;
-	
+
         case GT_CNS_DBL:
         {
             emitter*  emit       = GetEmitter();
@@ -284,9 +284,9 @@ void CodeGen::genCodeForLclVar(GenTreeLclVar* tree)
 
     // If this is a register candidate that has been spilled, genConsumeReg() will
     // reload it at the point of use.  Otherwise, if it's not in a register, we load it here.
-                                   
+
     if (!isRegCandidate && !tree->IsMultiReg() && !(tree->gtFlags & GTF_SPILLED))
-    {                              
+    {
         // targetType must be a normal scalar type and not a TYP_STRUCT
         assert(targetType != TYP_STRUCT);
 
@@ -662,11 +662,7 @@ void CodeGen::genCodeForTreeNode(GenTree* treeNode)
         case GT_PUTARG_REG:
             genPutArgReg(treeNode->AsOp());
             break;
-//
-//        case GT_PUTARG_SPLIT:
-//            genPutArgSplit(treeNode->AsPutArgSplit());
-//            break;
-//
+
         case GT_CALL:
             genCall(treeNode->AsCall());
             break;
@@ -803,8 +799,8 @@ void CodeGen::genSetGSSecurityCookie(regNumber initReg, bool* pInitRegZeroed)
     JITDUMP("TODO-S390X: genSetGSSecurityCookie not implemented, GS cookie slot V%02u is not initialized\n", compiler->lvaGSSecurityCookie);
     return;
 }
-    
-    
+
+
 //------------------------------------------------------------------------
 // genEmitGSCookieCheck: Generate code to check that the GS cookie
 // wasn't thrashed by a buffer overrun.
@@ -962,22 +958,6 @@ void CodeGen::genPutArgReg(GenTreeOp* tree)
     inst_Mov(targetType, targetReg, op1->GetRegNum(), /* canSkip */ true);
 
     genProduceReg(tree);
-}
-
-//---------------------------------------------------------------------
-// genPutArgSplit - generate code for a GT_PUTARG_SPLIT node
-//
-// Arguments
-//    tree - the GT_PUTARG_SPLIT node
-//
-// Return value:
-//    None
-//
-void CodeGen::genPutArgSplit(GenTreePutArgSplit* treeNode)
-{
-    // GT_PUTARG_SPLIT is only created for s390x varargs structs that are split between the last
-    // integer argument register and the stack (see S390xClassifier::Classify).
-    JITDUMP("TODO-S390X: genPutArgSplit not implemented yet\n");
 }
 
 #ifdef FEATURE_SIMD
@@ -1141,7 +1121,7 @@ void CodeGen::genCodeForShift(GenTree* tree)
     }
     else
     {
-        unsigned immWidth   = emitter::getBitWidth(size); 
+        unsigned immWidth   = emitter::getBitWidth(size);
         unsigned shiftByImm = (unsigned)shiftBy->AsIntCon()->gtIconVal & (immWidth - 1);
         GetEmitter()->emitIns_R_R_S(ins, size, dstReg, operand->GetRegNum(), 0, shiftByImm);
     }
@@ -1295,13 +1275,13 @@ void CodeGen::genCodeForIndexAddr(GenTreeIndexAddr* node)
 void CodeGen::genCodeForIndir(GenTreeIndir* tree)
 {
     assert(tree->OperIs(GT_IND));
-    
+
     var_types   type      = tree->TypeGet();
     instruction ins       = ins_Load(type);
     regNumber   targetReg = tree->GetRegNum();
-    
+
     genConsumeAddress(tree->Addr());
-    
+
     GetEmitter()->emitInsLoadStoreOp(ins, emitActualTypeSize(type), targetReg, tree);
     genProduceReg(tree);
 }
@@ -1706,7 +1686,7 @@ void CodeGen::genCodeForMemmove(GenTreeBlk* tree)
 #else // TARGET_ARM64
     unreached();
 #endif
-#endif 
+#endif
 }
 
 //------------------------------------------------------------------------
@@ -2052,7 +2032,7 @@ void CodeGen::genPutArgStk(GenTreePutArgStk* treeNode)
 
 void CodeGen::genPutArgStk(GenTree* arg, unsigned offset)
 {
-    offset += S390X_REG_SAVE_AREA_SIZE; 
+    offset += S390X_REG_SAVE_AREA_SIZE;
 
     var_types type = arg->TypeGet();
     emitAttr  size = emitTypeSize(type);
@@ -2758,6 +2738,35 @@ void CodeGen::genScaledAdd(emitAttr attr, regNumber targetReg, regNumber baseReg
     }
 }
 
+//------------------------------------------------------------------------
+// genCodeForMulLong: Generates code for int*int->long multiplication.
+//
+// Arguments:
+//    mul - the GT_MUL_LONG node
+//
+// Return Value:
+//    None.
+//
+/*
+void CodeGen::genCodeForMulLong(GenTreeOp* mul)
+{
+    _ASSERTE(!"NYI");
+    assert(mul->OperIs(GT_MUL_LONG));
+
+    genConsumeOperands(mul);
+
+    regNumber   srcReg1 = mul->gtGetOp1()->GetRegNum();
+    regNumber   srcReg2 = mul->gtGetOp2()->GetRegNum();
+    instruction ins     = mul->IsUnsigned() ? INS_umull : INS_smull;
+#ifdef TARGET_ARM
+    GetEmitter()->emitIns_R_R_R_R(ins, EA_4BYTE, mul->GetRegNum(), mul->AsMultiRegOp()->gtOtherReg, srcReg1, srcReg2);
+#else
+    GetEmitter()->emitIns_R_R_R(ins, EA_4BYTE, mul->GetRegNum(), srcReg1, srcReg2);
+#endif
+
+    genProduceReg(mul);
+}
+*/
 
 static instruction ins3RegTo2Reg(instruction ins)
 {
@@ -2868,7 +2877,7 @@ void CodeGen::genCodeForCompare(GenTreeOp* tree)
 
     instruction cmpIns;
     emitAttr cmpSize;
-    
+
     if (op2->isContained() && op2->IsCnsIntOrI())
     {
         ssize_t imm = op2->AsIntCon()->gtIconVal;
@@ -3318,7 +3327,7 @@ void CodeGen::genSaveCalleeSavedRegistersHelp(regMaskTP regsToSaveMask, int lowe
     } while (maskSaveRegs != 0);
 }
 
-                                                                                                                              
+
 //------------------------------------------------------------------------
 // genPushCalleeSavedRegisters: Push any callee-saved registers we have used.
 //
@@ -3398,7 +3407,7 @@ void CodeGen::genPushCalleeSavedRegisters()
 	//opt:set up GOT (do we do things related to PIC in jit?)
 
 	//set up frame pointer, take a look for alloca stuff (how does this happen in coreclr?)
-	
+
 
 }
 
@@ -3490,9 +3499,9 @@ void CodeGen::genFnEpilog(BasicBlock* block)
             assert(methHnd != nullptr);
             assert(addrInfo.addr != nullptr);
 	    // TODO-S390X: GT_JMP epilog is not implemented yet. The jump to 'addrInfo' must be
-            // emitted here after the callee-saved registers are restored.
-            _ASSERTE(!"NYI");
-        }
+	    // emitted here after the callee-saved registers are restored.
+	    _ASSERTE(!"NYI");
+	}
 #if FEATURE_FASTTAILCALL
         else
         {
@@ -3511,7 +3520,6 @@ void CodeGen::genFnEpilog(BasicBlock* block)
 
     compiler->unwindEndEpilog();
 }
-
 //-----------------------------------------------------------------------------------
 // genProfilingLeaveCallback: Generate the profiling function leave or tailcall callback.
 // Technically, this is not part of the epilog; it is called when we are generating code for a GT_RETURN node.
@@ -3526,7 +3534,6 @@ void CodeGen::genProfilingLeaveCallback(unsigned helper)
 {
     _ASSERTE(!"NYI");
 }
-
 /*****************************************************************************
  *
  *  Generates code for an EH funclet epilog.
@@ -4162,7 +4169,7 @@ void CodeGen::genIntToFloatCast(GenTree* treeNode)
 // with the funclet prolog/epilog.
 //
 void CodeGen::genSetPSPSym(regNumber initReg, bool* pInitRegZeroed)
-{    
+{
     JITDUMP("TODO-S390X: genSetPSPSym is not implemented\n");
     return;
 }
@@ -4405,7 +4412,7 @@ void CodeGen::instGen_Set_Reg_To_Imm(emitAttr       size,
                                       INS_SCALABLE_OPTS_NONE DEBUGARG(0) DEBUGARG(GTF_EMPTY));
         }
     }
-    
+
     regSet.verifyRegUsed(reg);
 }
 
