@@ -6471,7 +6471,7 @@ void emitter::emitIns_R_R_R_I(instruction     ins,
         case INS_msgrkc:
         case INS_ark:
         case INS_srk:
-	case INS_agrk:
+        case INS_agrk:
         case INS_sgrk:
         case INS_nrk:
         case INS_ngrk:
@@ -6488,7 +6488,7 @@ void emitter::emitIns_R_R_R_I(instruction     ins,
 
         case INS_stmg:
         case INS_lmg:
-	case INS_sllk:
+        case INS_sllk:
         case INS_sllg:
         case INS_srak:
         case INS_srag:
@@ -6500,27 +6500,35 @@ void emitter::emitIns_R_R_R_I(instruction     ins,
             fmt = IF_RSY_A;
             break;
 
-	case INS_lg:
-        case INS_stg:
+        // RX-0xa: R1, D2(X2,B2), 12-bit unsigned displacement.
         case INS_l:
         case INS_st:
-        case INS_llgf:
-        case INS_lgf:
-        case INS_lgb:
-        case INS_lgh:
-        case INS_llgc:
-        case INS_llgh:
+        case INS_stc:
+        case INS_sth:
+            assert(isValidUimm<12>(imm));
+            fmt = IF_RX_A;
+            break;
+
+        case INS_lg:
+        case INS_stg:
+        case INS_lay:
         case INS_sty:
         case INS_stcy:
         case INS_ley:
         case INS_ldy:
         case INS_stey:
         case INS_stdy:
+        case INS_llgf:
+        case INS_llgc:
+        case INS_llgh:
+        case INS_lgb:
+        case INS_lgh:
+        case INS_lgf:
             assert(isValidSimm<20>(imm));
             fmt = IF_RXY_A;
             break;
 
-	default:
+        default:
             break;
 
 #if 0
