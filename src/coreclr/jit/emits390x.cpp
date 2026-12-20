@@ -58,7 +58,6 @@ const emitJumpKind emitReverseJumpKinds[] = {
 
 /*static*/ emitJumpKind emitter::emitInsToJumpKind(instruction ins)
 {
-    _ASSERTE(!"NYI");
     for (unsigned i = 0; i < ArrLen(emitJumpKindInstructions); i++)
     {
         if (ins == emitJumpKindInstructions[i])
@@ -109,7 +108,7 @@ size_t emitter::emitSizeOfInsDsc(instrDesc* id) const
             break;
 
         case ID_OP_JMP:
-	    assert((id->idIns() != INS_none) && "Jump descriptor must have a valid instruction");
+            assert((id->idIns() != INS_none) && "Jump descriptor must have a valid instruction");
             return sizeof(instrDescJmp);
 
         case ID_OP_CALL:
@@ -128,7 +127,7 @@ size_t emitter::emitSizeOfInsDsc(instrDesc* id) const
             break;
 
         default:
-	    assert(!"Unexpected ID_OPS format in emitSizeOfInsDsc");
+            assert(!"Unexpected ID_OPS format in emitSizeOfInsDsc");
             NO_WAY("unexpected instruction descriptor format");
             break;
     }
@@ -969,7 +968,6 @@ void emitter::emitInsSanityCheck(instrDesc* id)
 
 bool emitter::emitInsMayWriteToGCReg(instrDesc* id)
 {
-    //return false;
     _ASSERTE(!"NYI");
 #if 0
     instruction ins = id->idIns();
@@ -1088,7 +1086,6 @@ bool emitter::emitInsMayWriteToGCReg(instrDesc* id)
 
 bool emitter::emitInsWritesToLclVarStackLoc(instrDesc* id)
 {
-    //return false;
     _ASSERTE(!"NYI");
 #if 0
     if (!id->idIsLclVar())
@@ -1116,7 +1113,6 @@ bool emitter::emitInsWritesToLclVarStackLoc(instrDesc* id)
 
 bool emitter::emitInsWritesToLclVarStackLocPair(instrDesc* id)
 {
-    //return false;
     _ASSERTE(!"NYI");
 #if 0
     if (!id->idIsLclVar())
@@ -1407,7 +1403,6 @@ static const char * const  bRegNames[] =
 //
 const char* emitter::emitRegName(regNumber reg, emitAttr size, bool varName) const
 {
-    _ASSERTE(!"NYI");
     assert(reg < REG_COUNT);
 
     const char* rn = nullptr;
@@ -1602,7 +1597,6 @@ bool emitter::emitInsIsVectorNarrow(instruction ins)
 //
 bool emitter::emitInsIsVectorWide(instruction ins)
 {
-    _ASSERTE(!"NYI");
     if (ins < ArrLen(CodeGenInterface::instInfo))
         return (CodeGenInterface::instInfo[ins] & WID) != 0;
     else
@@ -1717,7 +1711,6 @@ emitter::code_t emitter::emitInsCode(instruction ins, insFormat fmt)
 // true if this 'imm' can be encoded as a input operand to a fmov instruction
 /*static*/ bool emitter::emitIns_valid_imm_for_fmov(double immDbl)
 {
-    _ASSERTE(!"NYI");
     if (canEncodeFloatImm8(immDbl))
         return true;
 
@@ -3141,8 +3134,8 @@ void emitter::emitIns_R(instruction ins, emitAttr attr, regNumber reg, insOpts o
     {
         case INS_br:
         case INS_ret:
-	    assert(genIsValidReg(reg));
-	    assert(reg != REG_R0 && "R0 cannot be used as target register for branch/return on s390x");
+            assert(genIsValidReg(reg));
+            assert(reg != REG_R0 && "R0 cannot be used as target register for branch/return on s390x");
             assert(isGeneralRegister(reg));
             fmt = IF_RR;
             break;
@@ -5341,7 +5334,7 @@ void emitter::emitIns_R_R_I(instruction     ins,
             case INS_lgb:
             case INS_lgh:
             case INS_lgf:
-		assert(isValidSimm<20>(imm));
+                assert(isValidSimm<20>(imm));
                 fmt = IF_RXY_A;
                 break;
 
@@ -5353,7 +5346,7 @@ void emitter::emitIns_R_R_I(instruction     ins,
             case INS_sth:
             case INS_std:
             case INS_ste:
-		assert(isValidUimm<12>(imm));
+                assert(isValidUimm<12>(imm));
                 fmt = IF_RX_A;
                 break;
 
@@ -5366,7 +5359,7 @@ void emitter::emitIns_R_R_I(instruction     ins,
             case INS_srlg:
             case INS_rll:
             case INS_rllg:
-		assert(isValidSimm<20>(imm));
+                assert(isValidSimm<20>(imm));
                 fmt = IF_RSY_A;
                 break;
 
@@ -5382,7 +5375,7 @@ void emitter::emitIns_R_R_I(instruction     ins,
                 break;
 
             default:
-		unreached();
+                unreached();
                 break;
         }
     }
@@ -5396,9 +5389,9 @@ void emitter::emitIns_R_R_I(instruction     ins,
             case INS_stey: ins = INS_vstef; break;
             case INS_stdy: ins = INS_vsteg; break;
             default:
-	        unreached();
-	        assert(!"Unhandled instruction for isHighVectorRegister in emitIns_R_R_I");
-		break;
+                unreached();
+                assert(!"Unhandled instruction for isHighVectorRegister in emitIns_R_R_I");
+                break;
         }
     }
     assert(genIsValidReg(reg1));
@@ -5644,7 +5637,7 @@ void emitter::emitIns_R_R_R(instruction     ins,
                 break;
             }
             // Base instruction
-	    assert(isGeneralRegister(reg1));
+            assert(isGeneralRegister(reg1));
             assert(isGeneralRegister(reg2));
             assert(isGeneralRegister(reg3));
             //FALLTHROUGH;
@@ -5864,12 +5857,12 @@ void emitter::emitIns_R_R_R(instruction     ins,
         case INS_bics:
         case INS_eon:
 #endif
-	    assert(isGeneralRegister(reg1));
+            assert(isGeneralRegister(reg1));
             assert(isGeneralRegister(reg2));
             assert(isGeneralRegister(reg3));
             emitIns_R_R_R_I(ins, attr, reg1, reg2, reg3, 0, INS_OPTS_NONE);
             return;
-	default:
+        default:
             assert(!"Unhandled instruction in emitIns_R_R_R");
             unreached();
             break;
@@ -6534,7 +6527,7 @@ void emitter::emitIns_R_R_R_I(instruction     ins,
         case INS_msgrkc:
         case INS_ark:
         case INS_srk:
-	case INS_agrk:
+        case INS_agrk:
         case INS_sgrk:
         case INS_nrk:
         case INS_ngrk:
@@ -6551,7 +6544,7 @@ void emitter::emitIns_R_R_R_I(instruction     ins,
 
         case INS_stmg:
         case INS_lmg:
-	case INS_sllk:
+        case INS_sllk:
         case INS_sllg:
         case INS_srak:
         case INS_srag:
@@ -6563,7 +6556,7 @@ void emitter::emitIns_R_R_R_I(instruction     ins,
             fmt = IF_RSY_A;
             break;
 
-	default:
+        default:
             assert(!"Unhandled instruction in emitIns_R_R_R_I");
             unreached();
             break;
@@ -7750,8 +7743,8 @@ void emitter::emitIns_R_S(instruction ins, emitAttr attr, regNumber reg1, int va
             case INS_stdy: ins = INS_vsteg; break;
             default:
                 unreached();
-		assert(!"Unhandled instruction for isHighVectorRegister in emitIns_R_S");
-		break;
+                assert(!"Unhandled instruction for isHighVectorRegister in emitIns_R_S");
+                break;
         }
     }
 
@@ -8063,9 +8056,9 @@ void emitter::emitIns_S_R(instruction ins, emitAttr attr, regNumber reg1, int va
             case INS_stey: ins = INS_vstef; break;
             case INS_stdy: ins = INS_vsteg; break;
             default:
-		unreached();
-		assert(!"Unhandled instruction for isHighVectorRegister in emitIns_S_R");
-		break;
+                unreached();
+                assert(!"Unhandled instruction for isHighVectorRegister in emitIns_S_R");
+                break;
         }
     }
 
@@ -8535,7 +8528,7 @@ void emitter::emitIns_R_L(instruction ins, emitAttr attr, BasicBlock* dst, regNu
             fmt = IF_LARGEADR;
             break;
         default:
-	    assert(!"Unhandled instruction in emitIns_R_L");
+            assert(!"Unhandled instruction in emitIns_R_L");
             unreached();
     }
     assert(fmt != IF_NONE);
@@ -8777,7 +8770,7 @@ void emitter::emitIns_Call(EmitCallType          callType,
     switch (callType)
     {
         case EC_FUNC_TOKEN:
-	    assert(addr != nullptr && "Direct call target address must not be null");
+            assert(addr != nullptr && "Direct call target address must not be null");
             ins = INS_brasl;
             id->idIns(ins);
             id->idInsOpt(INS_OPTS_NONE);
@@ -8790,7 +8783,7 @@ void emitter::emitIns_Call(EmitCallType          callType,
             break;
 
         case EC_INDIR_R:
-	    assert(genIsValidReg(ireg) && "Target register for indirect call must be valid");
+            assert(genIsValidReg(ireg) && "Target register for indirect call must be valid");
             assert(isGeneralRegister(ireg) && "Target register for indirect call must be a GPR");
             assert(ireg != REG_R0 && "R0 cannot be used as target register for indirect branch in BASR");
             ins = INS_basr;
@@ -9947,8 +9940,8 @@ BYTE* emitter::emitOutputLJ(insGroup* ig, BYTE* dst, instrDesc* i)
         case INS_bo:  mask = 1;  break;
         case INS_bno: mask = 14; break;
         default:
-		assert(!"Unhandled branch instruction in emitOutputLJ");
-		unreached();
+                assert(!"Unhandled branch instruction in emitOutputLJ");
+                unreached();
     }
 
     S390_RIL_a(dst, op, mask, offset_hw);
@@ -10465,7 +10458,7 @@ size_t emitter::emitOutputInstr(insGroup* ig, instrDesc* id, BYTE** dp)
 
         case INS_ler:
         case INS_ldr:
-	    assert((id->idReg1() >= REG_V0) && (id->idReg1() <= REG_V15) && "High VR requires INS_vlr");
+            assert((id->idReg1() >= REG_V0) && (id->idReg1() <= REG_V15) && "High VR requires INS_vlr");
             assert((id->idReg2() >= REG_V0) && (id->idReg2() <= REG_V15) && "High VR requires INS_vlr");
             op = emitInsCode(ins, fmt);
             S390_RR(dst, op, (id->idReg1() - REG_V0), (id->idReg2() - REG_V0));
@@ -11073,7 +11066,7 @@ size_t emitter::emitOutputInstr(insGroup* ig, instrDesc* id, BYTE** dp)
             break;
 
         case INS_nilf:
-	    case INS_nihf:
+        case INS_nihf:
             imm = emitGetInsSC(id);
             assert(isValidUimm<32>(imm));
             op = emitInsCode(ins, fmt);
@@ -11088,25 +11081,25 @@ size_t emitter::emitOutputInstr(insGroup* ig, instrDesc* id, BYTE** dp)
             break;
 
         case INS_dr:
-	    assert(isEvenRegister(id->idReg1()) && "R1 must be even for DR");
+            assert(isEvenRegister(id->idReg1()) && "R1 must be even for DR");
             op = emitInsCode(ins, fmt);
             S390_RR(dst, op, id->idReg1(), id->idReg2());
             break;
 
         case INS_dsgr:
-	    assert(isEvenRegister(id->idReg1()) && "R1 must be even for DSGR/DLR/DLGR");
+            assert(isEvenRegister(id->idReg1()) && "R1 must be even for DSGR/DLR/DLGR");
             op = emitInsCode(ins, fmt);
             S390_RRE(dst, op, id->idReg1(), id->idReg2());
             break;
 
         case INS_dlr:
-	    assert(isEvenRegister(id->idReg1()) && "R1 must be even for DSGR/DLR/DLGR");
+            assert(isEvenRegister(id->idReg1()) && "R1 must be even for DSGR/DLR/DLGR");
             op = emitInsCode(ins, fmt);
             S390_RRE(dst, op, id->idReg1(), id->idReg2());
             break;
 
         case INS_dlgr:
-	    assert(isEvenRegister(id->idReg1()) && "R1 must be even for DSGR/DLR/DLGR");
+            assert(isEvenRegister(id->idReg1()) && "R1 must be even for DSGR/DLR/DLGR");
             op = emitInsCode(ins, fmt);
             S390_RRE(dst, op, id->idReg1(), id->idReg2());
             break;
@@ -13682,8 +13675,8 @@ void emitter::emitDispInsHelp(
             break;
 
         default:
-	    assert(!"Unhandled instruction format in emitDispInsHelp");
-	    unreached();
+            assert(!"Unhandled instruction format in emitDispInsHelp");
+            unreached();
             // fallback to display SVE instructions.
       //      emitDispInsSveHelp(id);
             break;
@@ -13773,12 +13766,12 @@ void emitter::emitInsLoadStoreOp(instruction ins, emitAttr attr, regNumber dataR
         }
 
         GenTree* memBase = indir->Base();
-	assert(genIsValidReg(memBase->GetRegNum()));
+        assert(genIsValidReg(memBase->GetRegNum()));
 
         if (indir->HasIndex())
         {
             GenTree* index = indir->Index();
-	    assert(memBase != nullptr && genIsValidReg(memBase->GetRegNum()));
+            assert(memBase != nullptr && genIsValidReg(memBase->GetRegNum()));
             assert(index != nullptr && genIsValidReg(index->GetRegNum()));
             assert(memBase->GetRegNum() != REG_R0 && "R0 cannot be used as base register on s390x");
             assert(index->GetRegNum() != REG_R0 && "R0 cannot be used as index register on s390x");
@@ -13987,7 +13980,7 @@ regNumber emitter::emitInsTernary(instruction ins, emitAttr attr, GenTree* dst, 
             ins = INS_subs;
         }
 */
-	assert(!varTypeIsFloating(dst));
+        assert(!varTypeIsFloating(dst));
         if (ins == INS_mul)
         {
             isMulOverflow = true;
@@ -14001,7 +13994,7 @@ regNumber emitter::emitInsTernary(instruction ins, emitAttr attr, GenTree* dst, 
 
     if (intConst != nullptr)
     {
-	assert(nonIntReg != nullptr && !nonIntReg->isContained());
+        assert(nonIntReg != nullptr && !nonIntReg->isContained());
         assert(genIsValidReg(nonIntReg->GetRegNum()));
         emitIns_R_R_I(ins, attr, dst->GetRegNum(), nonIntReg->GetRegNum(), intConst->IconValue());
     }
@@ -15974,7 +15967,7 @@ bool emitter::IsMovInstruction(instruction ins)
 {
     switch (ins)
     {
-	case INS_lr:
+        case INS_lr:
         case INS_lgr:
         case INS_ldgr:
         case INS_lgdr:

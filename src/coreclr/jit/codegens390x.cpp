@@ -138,7 +138,7 @@ void CodeGen::genSetRegToConst(regNumber targetReg, var_types targetType, GenTre
     {
         case GT_CNS_INT:
         {
-	    assert(genIsValidIntReg(targetReg));
+            assert(genIsValidIntReg(targetReg));
             GenTreeIntCon* con    = tree->AsIntCon();
             ssize_t        cnsVal = con->IconValue();
 
@@ -176,7 +176,7 @@ void CodeGen::genSetRegToConst(regNumber targetReg, var_types targetType, GenTre
 	
         case GT_CNS_DBL:
         {
-	    assert(genIsValidFloatReg(targetReg));
+            assert(genIsValidFloatReg(targetReg));
             emitter*  emit       = GetEmitter();
             regNumber tmpReg     = internalRegisters.GetSingle(tree);
             int64_t bits;
@@ -306,21 +306,21 @@ void CodeGen::genCodeForStoreLclVar(GenTreeLclVar* lclNode)
         }
 #endif
         assert(dataReg != REG_NA);
-	assert(genIsValidReg(dataReg));
+        assert(genIsValidReg(dataReg));
 
         if (targetReg == REG_NA) // store into stack based LclVar
         {
             inst_set_SV_var(lclNode);
 
             instruction ins  = ins_StoreFromSrc(dataReg, targetType);
-	    assert(ins != INS_invalid && "Invalid store instruction for local variable");
+            assert(ins != INS_invalid && "Invalid store instruction for local variable");
             emitAttr    attr = emitActualTypeSize(targetType);
 
             emit->emitIns_S_R(ins, attr, dataReg, varNum, /* offset */ 0);
         }
         else // store into register (i.e move into register)
         {
-	    assert(genIsValidReg(targetReg));
+            assert(genIsValidReg(targetReg));
             // Assign into targetReg when dataReg (from op1) is not the same register
             // Only zero/sign extend if we are using general registers.
             if (varTypeIsIntegral(targetType) && emit->isGeneralRegister(targetReg) && emit->isGeneralRegister(dataReg))
@@ -332,7 +332,7 @@ void CodeGen::genCodeForStoreLclVar(GenTreeLclVar* lclNode)
             else if (TargetOS::IsUnix && data->IsIconHandle(GTF_ICON_TLS_HDL))
             {
                 assert(data->AsIntCon()->IconValue() == 0);
-		_ASSERTE(!"TLS icon handle in genCodeForStoreLclVar not yet implemented on s390x");
+                _ASSERTE(!"TLS icon handle in genCodeForStoreLclVar not yet implemented on s390x");
                 emitAttr attr = emitActualTypeSize(targetType);
                 // On non-windows, need to load the address from system register.
 		//emit->emitIns_R(INS_mrs_tpid0, attr, targetReg);
@@ -421,7 +421,7 @@ void CodeGen::genCodeForLclVar(GenTreeLclVar* tree)
         }
 
         instruction ins  = ins_Load(targetType);
-	assert(ins != INS_invalid && "Invalid load instruction for local variable");
+        assert(ins != INS_invalid && "Invalid load instruction for local variable");
         emitAttr    attr = emitActualTypeSize(targetType);
 
         // s390x is big-endian: when a wider local is read as a narrower type (e.g. a LONG local
@@ -433,7 +433,7 @@ void CodeGen::genCodeForLclVar(GenTreeLclVar* tree)
         }
 
         emitter* emit = GetEmitter();
-	assert(genIsValidReg(tree->GetRegNum()));
+        assert(genIsValidReg(tree->GetRegNum()));
         emit->emitIns_R_S(ins, attr, tree->GetRegNum(), varNum, offs);
         genProduceReg(tree);
     }
@@ -1548,28 +1548,6 @@ void CodeGen::genCodeForPhysReg(GenTreePhysReg* tree)
 
     // Mark targetReg as holding the live value of this tree node
     genProduceReg(tree);
-    //_ASSERTE(!"NYI");
-#if 0
-    assert(tree->OperIs(GT_PHYSREG));
-
-    var_types targetType = tree->TypeGet();
-    regNumber targetReg  = tree->GetRegNum();
-
-#ifdef TARGET_ARM64
-    if (varTypeIsMask(targetType))
-    {
-        assert(tree->gtSrcReg == REG_FFR);
-        GetEmitter()->emitIns_R(INS_sve_rdffr, EA_SCALABLE, targetReg);
-    }
-    else
-#endif
-    {
-        inst_Mov(targetType, targetReg, tree->gtSrcReg, /* canSkip */ true);
-        genTransferRegGCState(targetReg, tree->gtSrcReg);
-    }
-
-    genProduceReg(tree);
-#endif
 }
 
 void CodeGen::genCkfinite(GenTree* treeNode)
@@ -1700,7 +1678,7 @@ void CodeGen::genCodeForShift(GenTree* tree)
     if (!shiftBy->IsCnsIntOrI())
     {
         // Variable shift: R1=dstReg, R3=srcReg, B2=shiftReg, D2=0
-	assert(genIsValidIntReg(shiftBy->GetRegNum()));
+        assert(genIsValidIntReg(shiftBy->GetRegNum()));
         assert(shiftBy->GetRegNum() != REG_R0); // B2 == R0 means base 0 on s390x
         GetEmitter()->emitIns_R_R_S(ins, size, dstReg, operand->GetRegNum(), (int)shiftBy->GetRegNum(), 0);
     }
@@ -2697,14 +2675,14 @@ void CodeGen::genCodeForInitBlkUnroll(GenTreeBlk* node)
     if (!dstAddr->isContained())
     {
         dstAddrBaseReg = genConsumeReg(dstAddr);
-	assert(dstAddrBaseReg != REG_NA && genIsValidIntReg(dstAddrBaseReg));
+        assert(dstAddrBaseReg != REG_NA && genIsValidIntReg(dstAddrBaseReg));
         assert(dstAddrBaseReg != REG_R0); // B2 == R0 means base 0 on s390x
     }
     else if (dstAddr->OperIsAddrMode())
     {
         assert(!dstAddr->AsAddrMode()->HasIndex());
         dstAddrBaseReg = genConsumeReg(dstAddr->AsAddrMode()->Base());
-	assert(dstAddrBaseReg != REG_NA && genIsValidIntReg(dstAddrBaseReg));
+        assert(dstAddrBaseReg != REG_NA && genIsValidIntReg(dstAddrBaseReg));
         assert(dstAddrBaseReg != REG_R0);
         dstOffset      = dstAddr->AsAddrMode()->Offset();
     }
@@ -2712,7 +2690,7 @@ void CodeGen::genCodeForInitBlkUnroll(GenTreeBlk* node)
     {
         assert(dstAddr->OperIs(GT_LCL_ADDR));
         dstLclNum = dstAddr->AsLclVarCommon()->GetLclNum();
-	assert(dstLclNum < compiler->lvaCount);
+        assert(dstLclNum < compiler->lvaCount);
         dstOffset = dstAddr->AsLclVarCommon()->GetLclOffs();
     }
     GenTree* src = node->Data();
@@ -3166,18 +3144,18 @@ void CodeGen::genCall(GenTreeCall* call)
     for (CallArg& arg : call->gtArgs.LateArgs())
     {
         GenTree* argNode = arg.GetNode();
-	assert(argNode != nullptr);
+        assert(argNode != nullptr);
 
         // Check if argument is passed in register or on stack
         if (arg.AbiInfo.GetRegNum() != REG_STK)
         {
             regNumber argReg = arg.AbiInfo.GetRegNum();
-	    assert(argReg != REG_NA);
+            assert(argReg != REG_NA);
 
             genConsumeReg(argNode);
             regNumber sourceReg = argNode->GetRegNum();
 
-	    assert(sourceReg != REG_NA);
+            assert(sourceReg != REG_NA);
 
             inst_Mov(genActualType(argNode), argReg, sourceReg, /* canSkip */ true);
 
@@ -3230,7 +3208,7 @@ void CodeGen::genCall(GenTreeCall* call)
             genConsumeReg(call->gtCallAddr);
             callReg = call->gtCallAddr->GetRegNum();
         }
-	assert(callReg != REG_NA && genIsValidIntReg(callReg));
+        assert(callReg != REG_NA && genIsValidIntReg(callReg));
         assert(callReg != REG_R0); // Branching to R0 on s390x BASR does not branch
         GetEmitter()->emitIns_R_R(INS_basr, EA_PTRSIZE, REG_R14, callReg);
 
@@ -3257,7 +3235,7 @@ void CodeGen::genCall(GenTreeCall* call)
            {
                 genConsumeReg(call->gtControlExpr);
                 indirReg = call->gtControlExpr->GetRegNum();
-		assert(indirReg != REG_NA && genIsValidIntReg(indirReg));
+                assert(indirReg != REG_NA && genIsValidIntReg(indirReg));
            }
            else
            {
@@ -3303,12 +3281,12 @@ void CodeGen::genCall(GenTreeCall* call)
         if (varTypeIsFloating(returnType))
         {
             returnReg = REG_V0;
-	    assert(genIsValidFloatReg(returnReg));
+            assert(genIsValidFloatReg(returnReg));
         }
         else
         {
             returnReg = REG_R2;
-	    assert(genIsValidIntReg(returnReg));
+            assert(genIsValidIntReg(returnReg));
         }
 
         // Get destination register for call result
@@ -3343,7 +3321,7 @@ void CodeGen::genCall(GenTreeCall* call)
 
             if (secondTargetReg != REG_NA && secondTargetReg != secondRetReg)
             {
-		assert(genIsValidIntReg(secondTargetReg));
+                assert(genIsValidIntReg(secondTargetReg));
                 GetEmitter()->emitIns_R_R(INS_lgr, EA_8BYTE,
                                          secondTargetReg, secondRetReg);
             }
@@ -4040,7 +4018,7 @@ void CodeGen::genIntToIntCast(GenTreeCast* cast)
 
         if (srcReg != REG_NA)
         {
-	    assert(genIsValidIntReg(srcReg));
+            assert(genIsValidIntReg(srcReg));
             GetEmitter()->emitIns_R_R(ins, attr, dstReg, srcReg);
         }
         else
@@ -4065,7 +4043,7 @@ void CodeGen::genIntToIntCast(GenTreeCast* cast)
             else
             {
                 assert(src->OperIs(GT_IND) && !src->AsIndir()->IsVolatile() && !src->AsIndir()->IsUnaligned());
-		regNumber baseReg = src->AsIndir()->Base()->GetRegNum();
+                regNumber baseReg = src->AsIndir()->Base()->GetRegNum();
                 assert(baseReg != REG_NA && genIsValidIntReg(baseReg));
                 assert(baseReg != REG_R0); // B2 == R0 means base 0 on s390x
                 emit->emitIns_R_R_I(ins, attr, dstReg, src->AsIndir()->Base()->GetRegNum(),
@@ -4543,7 +4521,6 @@ void CodeGen::genCodeForStoreBlk(GenTreeBlk* blkOp)
 //
 void CodeGen::genScaledAdd(emitAttr attr, regNumber targetReg, regNumber baseReg, regNumber indexReg, int scale, regNumber scaleTempReg)
 {
-    _ASSERTE(!"NYI");
     emitter* emit = GetEmitter();
     if (scale == 0)
     {
@@ -4701,11 +4678,11 @@ void CodeGen::genCodeForBinary(GenTreeOp* treeNode)
     }
     else
     {
-	instruction ins2 = ins3RegTo2Reg(ins);
+        instruction ins2 = ins3RegTo2Reg(ins);
         if ((ins2 != INS_invalid) && ((targetReg == op1->GetRegNum()) || ((targetReg == op2->GetRegNum()) && treeNode->OperIsCommutative())))
         {
             regNumber src = targetReg == op1->GetRegNum() ? op2->GetRegNum() : op1->GetRegNum();
-	    assert(genIsValidIntReg(src));
+            assert(genIsValidIntReg(src));
             emit->emitIns_R_R(ins2, emitTypeSize(treeNode), targetReg, src);
         }
         else
@@ -4755,7 +4732,7 @@ void CodeGen::genCodeForCompare(GenTreeOp* tree)
     }
     else if (varTypeIsFloating(op1Type))
     {
-	assert(op1->GetRegNum() != REG_NA && genIsValidFloatReg(op1->GetRegNum()));
+        assert(op1->GetRegNum() != REG_NA && genIsValidFloatReg(op1->GetRegNum()));
         assert(op2->GetRegNum() != REG_NA && genIsValidFloatReg(op2->GetRegNum()));
         cmpIns = (op1Type == TYP_FLOAT) ? INS_cebr : INS_cdbr;
         cmpSize = (op1Type == TYP_FLOAT) ? EA_4BYTE : EA_8BYTE;
@@ -4763,7 +4740,7 @@ void CodeGen::genCodeForCompare(GenTreeOp* tree)
     }
     else
     {
-	assert(op1->GetRegNum() != REG_NA && genIsValidIntReg(op1->GetRegNum()));
+        assert(op1->GetRegNum() != REG_NA && genIsValidIntReg(op1->GetRegNum()));
         assert(op2->GetRegNum() != REG_NA && genIsValidIntReg(op2->GetRegNum()));
         cmpSize = EA_ATTR(genTypeSize(op1Type));
         bool isUnsigned = (tree->gtFlags & GTF_UNSIGNED) != 0;
@@ -4776,7 +4753,7 @@ void CodeGen::genCodeForCompare(GenTreeOp* tree)
 
     if (targetReg != REG_NA)
     {
-	assert(genIsValidIntReg(targetReg));
+        assert(genIsValidIntReg(targetReg));
         // cr sets CC but doesn't modify registers.
         // lgfi does NOT alter CC, so CC from cr is preserved.
         //
@@ -4808,7 +4785,6 @@ void CodeGen::genCodeForCompare(GenTreeOp* tree)
 
 void CodeGen::genCodeForJTrue(GenTreeOp* jtrue)
 {
-    _ASSERTE(!"NYI");
     assert(compiler->compCurBB->KindIs(BBJ_COND));
 
     GenTree*  op  = jtrue->gtGetOp1();
@@ -5082,7 +5058,6 @@ instruction CodeGen::genGetInsForOper(GenTree* treeNode)
 //
 void CodeGen::genLeaInstruction(GenTreeAddrMode* lea)
 {
-    _ASSERTE(!"NYI");
     genConsumeOperands(lea);
     emitter* emit   = GetEmitter();
     int      offset = lea->Offset();
@@ -5217,7 +5192,7 @@ void CodeGen::genSaveCalleeSavedRegistersHelp(regMaskTP regsToSaveMask, int lowe
     {
         if (maskSaveRegs & 1)
         {
-	    assert(genIsValidIntReg((regNumber)regNum));
+            assert(genIsValidIntReg((regNumber)regNum));
             emit->emitIns_R_R_I(INS_stg, EA_8BYTE, (regNumber)regNum, REG_SP, lowestCalleeSavedOffset);
             //compiler->unwindSaveReg((regNumber)regNum, lowestCalleeSavedOffset);
             lowestCalleeSavedOffset += REGSIZE_BYTES;
@@ -5234,7 +5209,7 @@ void CodeGen::genSaveCalleeSavedRegistersHelp(regMaskTP regsToSaveMask, int lowe
     {
         if (maskSaveRegs & 1)
         {
-	    assert(genIsValidFloatReg((regNumber)regNum));
+            assert(genIsValidFloatReg((regNumber)regNum));
             emit->emitIns_R_R_I(INS_std, EA_8BYTE, (regNumber)regNum, REG_SP, lowestCalleeSavedOffset);
             //compiler->unwindSaveReg((regNumber)regNum, lowestCalleeSavedOffset);
             lowestCalleeSavedOffset += REGSIZE_BYTES;
@@ -6096,7 +6071,7 @@ bool CodeGen::genInstrWithConstant(instruction ins,
     {
         // caller can specify REG_NA  for tmpReg, when it "knows" that the immediate will always fit
         assert(tmpReg != REG_NA);
-	assert(genIsValidIntReg(tmpReg));
+        assert(genIsValidIntReg(tmpReg));
 
         // generate two or more instructions
 
@@ -6161,7 +6136,6 @@ void CodeGen::genEHCatchRet(BasicBlock* block)
 //
 void CodeGen::genZeroInitFrame(unsigned frameSize, regNumber initReg, bool* pInitRegZeroed)
 {
-    _ASSERTE(!"NYI");
     assert(frameSize > 0);
 
     regNumber rZero = REG_R0;
@@ -6360,7 +6334,6 @@ void CodeGen::genLclHeap(GenTree* tree)
 //
 void CodeGen::genAllocLclFrame(unsigned frameSize, regNumber initReg, bool* pInitRegZeroed, regMaskTP maskArgRegsLiveIn)
 {
-    _ASSERTE(!"NYI");
     assert(compiler->compGeneratingProlog);
 
     if (frameSize == 0)
@@ -6776,7 +6749,7 @@ void CodeGen::genEmitHelperCall(unsigned helper, int argSize, emitAttr retSize, 
             callTargetReg = REG_DEFAULT_HELPER_CALL_TARGET;
         }
 
-	assert(genIsValidIntReg(callTargetReg));
+        assert(genIsValidIntReg(callTargetReg));
         assert(callTargetReg != REG_R0); // R0 as branch target on BASR means no branch on s390x
 
         regMaskTP callTargetMask = genRegMask(callTargetReg);
@@ -6824,7 +6797,7 @@ void CodeGen::instGen_Set_Reg_To_Imm(emitAttr       size,
     {
         // This emits a pair of adrp/add (two instructions) with fix-ups.
         //GetEmitter()->emitIns_R_AI(INS_adrp, size, reg, imm DEBUGARG(targetHandle) DEBUGARG(gtFlags));
-	JITDUMP("TODO-S390X: EA_IS_RELOC path in instGen_Set_Reg_To_Imm not implemented yet\n");
+        JITDUMP("TODO-S390X: EA_IS_RELOC path in instGen_Set_Reg_To_Imm not implemented yet\n");
     }
     else
     {
@@ -6838,7 +6811,7 @@ void CodeGen::instGen_Set_Reg_To_Imm(emitAttr       size,
         {
             // 64-bit value: use IIHF (high 32 bits) + IILF (low 32 bits)
             uint64_t val = (uint64_t)imm;
-	    assert(val != 0); // zero should fit in int32 path above
+            assert(val != 0); // zero should fit in int32 path above
             GetEmitter()->emitIns_R_I(INS_iihf, EA_8BYTE, reg, (ssize_t)(val >> 32), INS_OPTS_NONE,
                                       INS_SCALABLE_OPTS_NONE DEBUGARG(targetHandle) DEBUGARG(gtFlags));
             GetEmitter()->emitIns_R_I(INS_iilf, EA_8BYTE, reg, (ssize_t)(val & 0xFFFFFFFF), INS_OPTS_NONE,

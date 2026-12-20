@@ -687,7 +687,7 @@ void Lowering::LowerBlockStore(GenTreeBlk* blkNode)
         {
             src->SetContained();
             src = src->AsUnOp()->gtGetOp1();
-	    assert(src != nullptr);
+            assert(src != nullptr);
         }
 
         if ((size <= comp->getUnrollThreshold(Compiler::UnrollKind::Memset)) && src->OperIs(GT_CNS_INT))
@@ -948,7 +948,7 @@ void Lowering::LowerRotate(GenTree* tree)
         GenTree* rotatedValue        = tree->AsOp()->gtOp1;
         unsigned rotatedValueBitSize = genTypeSize(rotatedValue->gtType) * 8;
         GenTree* rotateRightIndexNode = tree->AsOp()->gtOp2;
-	assert(rotatedValueBitSize == 32 || rotatedValueBitSize == 64);
+        assert(rotatedValueBitSize == 32 || rotatedValueBitSize == 64);
 
         if (rotateRightIndexNode->IsCnsIntOrI())
         {
@@ -3037,7 +3037,7 @@ void Lowering::ContainCheckCompare(GenTreeOp* cmp)
             ssize_t val = castOp->AsIntCon()->gtIconVal;
             if (val >= INT32_MIN && val <= INT32_MAX)
             {
-		assert(genActualTypeIsInt(castOp));
+                assert(genActualTypeIsInt(castOp));
                 if (op2->AsCast()->IsZeroExtending())
                 {
                     val = (ssize_t)(uint32_t)val;
@@ -3052,7 +3052,7 @@ void Lowering::ContainCheckCompare(GenTreeOp* cmp)
                 BlockRange().Remove(op2);
                 cmp->gtOp2 = castOp;
                 op2 = castOp;
-		assert(cmp->gtGetOp2() == castOp);
+                assert(cmp->gtGetOp2() == castOp);
             }
         }
     }
@@ -3265,7 +3265,6 @@ insCflags Lowering::TruthifyingFlags(GenCondition condition)
 //
 void Lowering::ContainCheckConditionalCompare(GenTreeCCMP* cmp)
 {
-    _ASSERTE(!"NYI");
     GenTree* op2 = cmp->gtOp2;
 
     if (op2->IsCnsIntOrI() && !op2->AsIntCon()->ImmedValNeedsReloc(comp))
