@@ -6607,8 +6607,6 @@ void emitter::emitIns_R_R_R_I(instruction     ins,
             break;
 
         default:
-            assert(!"Unhandled instruction in emitIns_R_R_R_I");
-            unreached();
             break;
 
 #if 0
@@ -6957,6 +6955,7 @@ void emitter::emitIns_R_R_R_I(instruction     ins,
         }
     }
 
+    assert((fmt != IF_NONE) && "Unhandled instruction in emitIns_R_R_R_I");
     instrDesc* id = emitNewInstrCns(attr, imm);
 
     id->idIns(ins);
