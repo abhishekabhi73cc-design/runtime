@@ -6509,6 +6509,16 @@ void emitter::emitIns_R_R_R_I(instruction     ins,
             fmt = IF_RX_A;
             break;
 
+        // VRR-c: V1, V2, V3 with imm = M6 (1 = Max/Min, 4 = MaxNumber/MinNumber).
+        case INS_wfmaxsb:
+        case INS_wfmaxdb:
+        case INS_wfminsb:
+        case INS_wfmindb:
+            assert(isVectorRegister(reg1) && isVectorRegister(reg2) && isVectorRegister(reg3));
+            assert((imm == 1) || (imm == 4));
+            fmt = IF_DV_3A;
+            break;
+
         case INS_lg:
         case INS_stg:
         case INS_lay:
